@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>파이썬 타자 연습</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly coding-class game, bright and focused
+   IDEA: a code editor + keyboard trainer from Python's own world
+   PICTURE: the typing board itself; a snake mascot guarding the word arena
+   COLOUR and TYPE: Python blue dominant, yellow accent, white panels; Plex Sans KR + JetBrains Mono
+   LAYOUT: blue band header with tabs, one big working panel below */
+:root{color-scheme:light dark;--bg:light-dark(#eef3f8,#0f1720);--ink:light-dark(#14202b,#e6edf3);--mut:light-dark(#5a6b7b,#93a4b4);--panel:light-dark(#fff,#16212d);--line:light-dark(#d5dfe8,#2a3a4a);--blue:#2f6ea5;--blue2:light-dark(#1f4f7a,#183f63);--link:light-dark(#2f6ea5,#8cc0ee);--yel:#ffd43b;--ok:light-dark(#1d8a4e,#4fd18b);--bad:light-dark(#d23b3b,#ff6b6b);--key:light-dark(#f4f7fa,#1d2a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+.mono,kbd{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+kbd{background:var(--key);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:14px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.btn{border:0;background:var(--yel);color:#14202b;font-weight:700;border-radius:12px;padding:12px 22px;min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--blue2);color:#fff;padding:22px max(4vw,16px) 0}
+.hd{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.hd h1{margin:0;font-size:clamp(26px,4vw,36px);line-height:1.1}
+.hd p{margin:4px 0 0;color:#cfe0f0;font-size:15px}
+.tabs{max-width:1040px;margin:18px auto 0;display:flex;gap:6px;overflow-x:auto}
+.tab{border:0;background:transparent;color:#d9e7f3;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px;flex:none}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="hd">
+    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 46C8 37 20 37 28 37S46 35 46 27 36 14 28 18" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round"/><path d="M8 46C8 37 20 37 28 37S46 35 46 27" fill="none" stroke="#e0b000" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><circle cx="25" cy="16" r="9" fill="#ffd43b"/><circle cx="22" cy="14" r="2" fill="#14202b"/><circle cx="29" cy="14" r="2" fill="#14202b"/><path d="M25 24v4m0 0-3 3m3-3 3 3" stroke="#ff6b6b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <div><h1>파이썬 타자 연습</h1><p>자리 연습부터 진짜 파이썬 코드까지, 손가락으로 익히는 코딩</p></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-v="keys" aria-selected="true">기본 자리 연습</button>
+    <button class="tab" role="tab" data-v="game" aria-selected="false">단어 게임</button>
+    <button class="tab" role="tab" data-v="code" aria-selected="false">코드 문장 연습</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1040px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 15px;min-height:44px;font-size:15px}
+.chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);align-items:baseline}
+.stats b{color:var(--ink);font-size:22px;font-variant-numeric:tabular-nums;margin-left:4px}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px clamp(16px,3vw,34px);cursor:text;position:relative;min-height:170px}
+.board:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 25%,transparent)}
+.board:not(:focus)::after{content:"여기를 클릭하고 타자를 시작하세요";position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 84%,transparent);border-radius:16px;font-weight:700;color:var(--link);font-size:18px}
+.cur{font-size:clamp(21px,3.2vw,31px);white-space:pre-wrap;word-break:break-all;line-height:1.7}
+.nxt{font-size:clamp(15px,2vw,19px);color:var(--mut);margin-top:10px;white-space:pre-wrap;word-break:break-all}
+.c{border-radius:4px}.c.ok{color:var(--ok)}.c.bad{color:#fff;background:var(--bad)}
+.c.at{background:var(--yel);color:#14202b;box-shadow:0 3px 0 #c9a400}
+.shake{animation:sh .18s}@keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.hint{margin-top:16px;color:var(--mut);font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block}
+.kb{margin:18px auto 0;max-width:780px;display:grid;gap:6px;user-select:none}
+.row{display:flex;gap:6px}
+.k{flex:1 1 0;height:50px;border-radius:9px;background:var(--key);border:1px solid var(--line);border-top:4px solid var(--fc,var(--line));display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 15px/1.1 "JetBrains Mono",monospace;position:relative;transition:transform .08s}
+.k i{font-style:normal;font-size:13px;color:var(--mut)}
+.k.home::after{content:"";position:absolute;bottom:6px;width:12px;height:2px;background:var(--mut);border-radius:2px}
+.k.sp{font:600 13px "IBM Plex Sans KR",sans-serif;color:var(--mut)}
+.k.hit{background:var(--yel);color:#14202b;border-color:#c9a400}.k.hit i{color:#5a4a00}
+.k.pr{transform:translateY(2px)}.k.wr{background:var(--bad);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;margin-top:14px;font-size:13px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+@media(max-width:640px){.k{height:38px;font-size:13px;border-top-width:3px}.k i{display:none}.row{gap:3px}.kb{gap:3px}}
+</style>
+<main>
+<section id="keys" class="view">
+  <div class="bar">
+    <div class="chips" id="kChips"></div>
+    <div class="stats"><span>타수<b id="kCpm">0</b></span><span>정확도<b id="kAcc">100</b>%</span><span>줄<b id="kProg">1/5</b></span><span>최고<b id="kBest">-</b></span></div>
+  </div>
+  <div class="board" id="kBoard" tabindex="0" aria-label="자리 연습 입력판">
+    <div class="cur mono" id="kCur"></div>
+    <div class="nxt mono" id="kNxt"></div>
+  </div>
+  <div class="hint" id="kHint"></div>
+  <div class="kb" id="kb" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+</section>
+
+<style>
+.arena{position:relative;height:clamp(380px,58vh,520px);border-radius:16px;overflow:hidden;background:linear-gradient(#10263b,#1c4366 70%,#24527d);background-color:#10263b}
+.arena::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffff22 1px,transparent 1.5px);background-size:26px 26px}
+.ground{position:absolute;left:0;right:0;bottom:0;height:56px;background:#173a5a;border-top:4px solid var(--yel)}
+.arena.hurt{box-shadow:inset 0 0 0 6px var(--bad)}
+.w{position:absolute;left:0;top:0;padding:5px 11px;border-radius:9px;background:#fff;color:#14202b;font:600 17px "JetBrains Mono",monospace;white-space:nowrap;box-shadow:0 4px 0 #0005}
+.w b{color:#1d8a4e;text-decoration:underline}
+.w.gold{background:var(--yel);box-shadow:0 0 0 3px #fff8,0 4px 0 #0005}
+.w.pop{animation:pop .25s forwards}@keyframes pop{to{opacity:0;scale:1.6}}
+.snake{position:absolute;left:18px;bottom:20px;width:96px;transition:transform .12s}
+.snake.chomp{transform:scale(1.15) rotate(-6deg)}
+.ov{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;background:#0b1a29cc;padding:24px;z-index:5}
+.ov h2{margin:0 0 6px;font-size:clamp(28px,5vw,44px);line-height:1.05}
+.ov p{margin:0 auto 18px;max-width:440px;color:#cfe0f0}
+.ov .big{font-size:52px;font-weight:700;color:var(--yel);line-height:1.1}
+.banner{position:absolute;top:40%;left:0;right:0;text-align:center;font:700 34px "IBM Plex Sans KR";color:var(--yel);pointer-events:none;animation:up 1.1s forwards;z-index:4}
+@keyframes up{to{opacity:0;transform:translateY(-40px)}}
+.gin{display:block;width:100%;margin-top:12px;font-size:20px;padding:14px 18px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.gin:focus{outline:none;border-color:var(--blue)}
+.lives{display:inline-flex;gap:4px;margin-left:6px}.lives i{width:12px;height:12px;border-radius:50%;background:var(--line)}.lives i.on{background:var(--bad)}
+</style>
+<section id="game" class="view" hidden>
+  <div class="bar">
+    <div class="chips" id="gChips"></div>
+    <div class="stats"><span>점수<b id="gScore">0</b></span><span>레벨<b id="gLv">1</b></span><span>콤보<b id="gCombo">0</b></span><span>생명<span class="lives" id="gLives"></span></span><span>최고<b id="gBest">0</b></span></div>
+  </div>
+  <div class="arena" id="arena">
+    <div class="ground"></div>
+    <svg class="snake" id="snake" viewBox="0 0 120 70" aria-hidden="true"><path d="M8 60C20 60 22 46 40 46S60 60 76 58 92 40 92 30" fill="none" stroke="#ffd43b" stroke-width="12" stroke-linecap="round"/><path d="M8 60C20 60 22 46 40 46S60 60 76 58" fill="none" stroke="#d9a800" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round"/><ellipse cx="96" cy="22" rx="15" ry="12" fill="#ffd43b"/><circle cx="92" cy="18" r="3" fill="#14202b"/><circle cx="102" cy="18" r="3" fill="#14202b"/><circle cx="93" cy="17" r="1" fill="#fff"/><circle cx="103" cy="17" r="1" fill="#fff"/><path d="M90 28q7 5 14 0" stroke="#14202b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <div class="ov" id="gOv"></div>
+  </div>
+  <input id="gIn" class="gin mono" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="떨어지는 단어를 입력하고 Enter 또는 Space" aria-label="단어 입력">
+</section>
+
+<style>
+.desc{margin:0 0 12px;color:var(--mut)}
+.desc b{color:var(--ink)}
+.editor{padding:18px 0;font-size:clamp(15px,2.1vw,19px)}
+.ln{display:flex;padding:3px clamp(12px,2.5vw,26px) 3px 0;white-space:pre}
+.ln .no{flex:none;width:3.2em;text-align:right;padding-right:1em;color:var(--mut);user-select:none}
+.ln .tx{white-space:pre-wrap;word-break:break-all}
+.ln.fut .tx{color:var(--mut);opacity:.75}
+.ln.now{background:color-mix(in srgb,var(--yel) 14%,transparent)}
+.ln .ind{opacity:.35}
+.hk{color:light-dark(#8a3fbf,#d29cff);font-weight:700}.hs{color:light-dark(#b25a00,#ffb86b)}.hn{color:light-dark(#0b7a8a,#6fe0ef)}.hc{color:var(--mut);font-style:italic}
+.tip{color:var(--mut);font-size:14px;margin-top:12px}
+</style>
+<section id="code" class="view" hidden>
+  <div class="bar">
+    <div class="chips" id="cChips"></div>
+    <div class="stats"><span>타수<b id="cCpm">0</b></span><span>정확도<b id="cAcc">100</b>%</span><span>줄<b id="cProg">1/1</b></span><span>최고<b id="cBest">-</b></span></div>
+  </div>
+  <p class="desc" id="cDesc"></p>
+  <div class="board editor mono" id="cBoard" tabindex="0" aria-label="코드 입력판"></div>
+  <p class="tip">줄 끝에서 <kbd>Enter</kbd>를 누르면 다음 줄로 넘어가요. 들여쓰기는 자동으로 채워지고, 틀린 글자는 <kbd>Backspace</kbd>로 고칠 수 있어요. 한글 입력 상태라면 <kbd>한/영</kbd> 키로 바꿔 주세요.</p>
+</section>
+</main>
+
+<style>
+.modal{position:fixed;inset:0;background:#0b1a29b3;display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.mbox{background:var(--panel);border-radius:20px;padding:30px;width:min(440px,100%);text-align:center;box-shadow:0 20px 60px #0006}
+.mbox h2{margin:0 0 16px;font-size:30px;line-height:1.1}
+.mst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.mst div{background:var(--bg);border-radius:12px;padding:10px 6px;font-size:13px;color:var(--mut)}
+.mst b{display:block;font-size:26px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14202b;color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+</style>
+<div class="modal" id="modal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mT"><h2 id="mT"></h2><div class="mst" id="mS"></div><div class="mbtn"><button class="btn ghost" id="mA">다시 하기</button><button class="btn" id="mB">다음</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('pyt_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pyt_'+k,JSON.stringify(v))}catch(e){}}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
+function shake(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+
+class Run{constructor(){this.t0=0;this.ok=0;this.err=0}
+  hit(g){if(!this.t0)this.t0=performance.now();g?this.ok++:this.err++}
+  cpm(){if(!this.t0)return 0;const m=(performance.now()-this.t0)/60000;return m>0.03?Math.round(this.ok/m):0}
+  acc(){const t=this.ok+this.err;return t?Math.round(this.ok/t*100):100}}
+
+function keyChar(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return null;
+  if(e.isComposing||e.key==='Process'||/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(e.key)){e.preventDefault();toast('한글 입력 상태예요. 한/영 키를 눌러 영문으로 바꿔 주세요');return null}
+  if(e.key==='Tab'){e.preventDefault();return null}
+  if(e.key.length===1){e.preventDefault();return e.key}
+  if(e.key==='Enter'){e.preventDefault();return '\n'}
+  if(e.key==='Backspace'){e.preventDefault();return '\b'}
+  return null}
+
+let modalA,modalB;
+function modal(title,stats,onA,onB,labelB){
+  $('#mT').textContent=title;
+  $('#mS').innerHTML=stats.map(([l,v])=>`<div>${esc(l)}<b>${esc(v)}</b></div>`).join('');
+  $('#mB').textContent=labelB||'다음';modalA=onA;modalB=onB;
+  $('#modal').hidden=false;$('#mB').focus()}
+$('#mA').addEventListener('click',()=>{$('#modal').hidden=true;modalA&&modalA()});
+$('#mB').addEventListener('click',()=>{$('#modal').hidden=true;modalB&&modalB()});
+
+/* ---------- keyboard ---------- */
+const FN={L5:['왼손 새끼','#e86a6a'],L4:['왼손 약지','#f0a04b'],L3:['왼손 중지','#d9b62c'],L2:['왼손 검지','#4fb865'],R2:['오른손 검지','#3fa2d6'],R3:['오른손 중지','#7f6fe0'],R4:['오른손 약지','#d474c0'],R5:['오른손 새끼','#8a96a3'],T:['엄지','#9aa5b1']};
+const KROWS=["`1234567890-=","qwertyuiop[]\\","asdfghjkl;'","zxcvbnm,./"];
+const FROWS=[["L5","L5","L4","L3","L2","L2","R2","R2","R3","R4","R5","R5","R5"],["L5","L4","L3","L2","L2","R2","R2","R3","R4","R5","R5","R5","R5"],["L5","L4","L3","L2","L2","R2","R2","R3","R4","R5","R5"],["L5","L4","L3","L2","L2","R2","R2","R3","R4","R5"]];
+const SH={'`':'~','1':'!','2':'@','3':'#','4':'$','5':'%','6':'^','7':'&','8':'*','9':'(','0':')','-':'_','=':'+','[':'{',']':'}','\\':'|',';':':',"'":'"',',':'<','.':'>','/':'?'};
+const SPEC=[[null,['kbs','⌫',1.8]],[['ktab','Tab',1.5],null],[['kcaps','Caps',1.8],['kent','Enter',2]],[['kshl','Shift',2.3],['kshr','Shift',2.6]]];
+const MAP={};
+const spk=([id,l,w])=>`<div class="k sp" id="${id}" style="flex-grow:${w}">${l}</div>`;
+$('#kb').innerHTML=KROWS.map((row,r)=>{
+  let h='<div class="row">'+(SPEC[r][0]?spk(SPEC[r][0]):'');
+  [...row].forEach((c,i)=>{const id=`k${r}_${i}`,f=FROWS[r][i],up=SH[c]||c.toUpperCase();
+    MAP[c]={id,f,s:false};MAP[up]={id,f,s:true};
+    const isL=/[a-z]/.test(c);
+    h+=`<div class="k${c==='f'||c==='j'?' home':''}" id="${id}" style="--fc:${FN[f][1]}">${isL?'':`<i>${esc(up)}</i>`}${esc(isL?up:c)}</div>`});
+  return h+(SPEC[r][1]?spk(SPEC[r][1]):'')+'</div>'}).join('')+`<div class="row" style="justify-content:center"><div class="k sp" id="kspace" style="flex:0 1 46%;--fc:${FN.T[1]}">space</div></div>`;
+MAP[' ']={id:'kspace',f:'T',s:false};
+$('#legend').innerHTML=Object.values(FN).map(([n,c])=>`<span><i class="dot" style="background:${c}"></i>${n}</span>`).join('');
+function lightKey(ch){
+  document.querySelectorAll('.k.hit').forEach(k=>k.classList.remove('hit'));
+  const m=MAP[ch];if(!m)return null;
+  document.getElementById(m.id).classList.add('hit');
+  if(m.s)document.getElementById(m.f[0]==='L'?'kshr':'kshl').classList.add('hit');
+  return m}
+function flashKey(ch,good){const m=MAP[ch];if(!m)return;const el=document.getElementById(m.id);const c=good?'pr':'wr';el.classList.add(c);setTimeout(()=>el.classList.remove(c),140)}
+
+/* ---------- 1. 자리 연습 ---------- */
+const STAGES=[
+  {n:'기본 자리',set:'asdfjkl;gh'},
+  {n:'윗줄',set:'qwertyuiopasdfjkl'},
+  {n:'아랫줄',set:'zxcvbnm,./asdfjkl'},
+  {n:'숫자',set:'1234567890'},
+  {n:'대문자 (Shift)',set:'ASDFGHJKLQWERTYUIOPZXCVBNMasdfjkl'},
+  {n:'파이썬 기호',drills:['()','[]','{}','""',"''",'x = 1','a == b','x != y','def f():','print()','[1, 2, 3]','{"k": 1}','# note','x += 1','a_b','__init__','f"{x}"','x[0]','d["a"]','a, b = b, a','n % 2','2 ** 8','x >= 0','y <= 9','s.split()','-> int','@property','import os','lambda x: x','x[1:3]','not a','a or b','x and y']}];
+const K={st:store.get('kst',0),lines:[],li:0,pos:0,run:new Run()};
+function genLine(s){let out=[],len=0;
+  while(len<34){const w=s.drills?pick(s.drills):Array.from({length:2+Math.floor(Math.random()*4)},()=>pick([...s.set])).join('');out.push(w);len+=w.length+1}
+  return out.join(' ')}
+function kNew(){const s=STAGES[K.st];K.lines=Array.from({length:5},()=>genLine(s));K.li=0;K.pos=0;K.run=new Run();kChips();kRender()}
+function kChips(){$('#kChips').innerHTML=STAGES.map((s,i)=>`<button class="chip${i===K.st?' on':''}" data-i="${i}">${i+1}. ${esc(s.n)}</button>`).join('');
+  const b=store.get('kbest',{})[K.st];$('#kBest').textContent=b?b+'타':'-'}
+$('#kChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;K.st=+b.dataset.i;store.set('kst',K.st);kNew();$('#kBoard').focus()});
+function kRender(){const line=K.lines[K.li]||'';
+  $('#kCur').innerHTML=[...line].map((c,i)=>`<span class="c${i<K.pos?' ok':i===K.pos?' at':''}">${esc(c)}</span>`).join('');
+  $('#kNxt').textContent=K.lines[K.li+1]||'';
+  const ch=line[K.pos],m=lightKey(ch);
+  $('#kHint').innerHTML=m?`다음 키 <kbd>${ch===' '?'space':esc(ch)}</kbd> <i class="dot" style="background:${FN[m.f][1]}"></i>${FN[m.f][0]}${m.s?(m.f[0]==='L'?' + 오른쪽 Shift':' + 왼쪽 Shift'):''}`:'';
+  $('#kCpm').textContent=K.run.cpm();$('#kAcc').textContent=K.run.acc();$('#kProg').textContent=`${Math.min(K.li+1,5)}/5`}
+$('#kBoard').addEventListener('keydown',e=>{const ch=keyChar(e);if(ch==null||ch==='\b'||ch==='\n')return;
+  const line=K.lines[K.li],good=ch===line[K.pos];K.run.hit(good);flashKey(good?ch:line[K.pos],good);
+  if(!good){shake($('#kCur'));kRender();return}
+  if(++K.pos>=line.length){K.pos=0;K.li++}
+  if(K.li>=K.lines.length){const cpm=K.run.cpm(),acc=K.run.acc(),best=store.get('kbest',{});const nb=cpm>(best[K.st]||0);if(nb){best[K.st]=cpm;store.set('kbest',best)}
+    kRender();modal(nb?'새 최고 기록!':'자리 연습 완료',[['타수',cpm],['정확도',acc+'%'],['최고',best[K.st]||cpm]],()=>{kNew();$('#kBoard').focus()},()=>{K.st=(K.st+1)%STAGES.length;store.set('kst',K.st);kNew();$('#kBoard').focus()},'다음 단계');return}
+  kRender()});
+
+/* ---------- 2. 단어 게임 ---------- */
+const WORDS=[
+  ['if','else','elif','for','while','def','return','class','import','from','as','in','is','not','and','or','True','False','None','try','except','finally','with','pass','break','continue','lambda','yield','global','del','assert','raise','async','await'],
+  ['print','input','len','range','int','str','float','list','dict','set','tuple','type','sum','min','max','abs','sorted','enumerate','zip','map','filter','open','round','isinstance','reversed','any','all','bool','help','id','ord','chr','super'],
+  ['append','extend','insert','remove','pop','split','join','strip','replace','upper','lower','format','items','keys','values','update','startswith','random.randint','math.sqrt','os.path','time.sleep','json.dumps','__init__','__name__','self.name','f.write','sys.argv','list.sort','str.find','import math','from os import']];
+const LV=['키워드부터','내장 함수부터','메서드·모듈부터'];
+const arena=$('#arena'),gIn=$('#gIn'),ov=$('#gOv');
+let gBase=store.get('gbase',0),g=null;
+function gChips(){$('#gChips').innerHTML=LV.map((n,i)=>`<button class="chip${i===gBase?' on':''}" data-i="${i}">${n}</button>`).join('');$('#gBest').textContent=store.get('gbest',0)}
+$('#gChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;gBase=+b.dataset.i;store.set('gbase',gBase);gChips();if(!g||!g.alive)gIntro()});
+function gStats(){if(!g)return;$('#gScore').textContent=g.score;$('#gLv').textContent=g.level;$('#gCombo').textContent=g.combo;$('#gLives').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<g.lives?'on':''}"></i>`).join('')}
+function ovShow(html,btn,fn){ov.innerHTML=html+`<div><button class="btn" id="ovB">${btn}</button></div>`;ov.hidden=false;$('#ovB').addEventListener('click',fn)}
+function gIntro(){ovShow(`<h2>파이썬 단어 비</h2><p>하늘에서 떨어지는 파이썬 키워드와 함수를 바닥에 닿기 전에 입력하세요. 노란 단어를 맞히면 생명이 하나 늘어나요. 8개를 맞힐 때마다 레벨이 올라 더 빨라지고 어려운 단어가 나와요.</p>`,'게임 시작',gStart)}
+function gStart(){arena.querySelectorAll('.w,.banner').forEach(e=>e.remove());
+  g={words:[],score:0,lives:5,level:1,hits:0,combo:0,miss:0,fell:0,last:0,next:0,alive:true,run:true};
+  ov.hidden=true;gIn.value='';gIn.focus();gStats();requestAnimationFrame(gLoop)}
+function gSpawn(){const tier=Math.min(2,gBase+Math.floor((g.level-1)/3));
+  const pool=Math.random()<.65?WORDS[tier]:WORDS.slice(0,tier+1).flat();
+  let t,n=0;do{t=pick(pool)}while(g.words.some(w=>w.t===t)&&++n<10);
+  const el=document.createElement('div');el.className='w';el.textContent=t;
+  const gold=Math.random()<.08;if(gold)el.classList.add('gold');arena.appendChild(el);
+  const W=arena.clientWidth,w=el.offsetWidth,h=el.offsetHeight,x=8+Math.random()*Math.max(0,W-w-16);
+  g.words.push({t,el,x,y:-h,h,gold});el.style.transform=`translate(${x}px,${-h}px)`}
+function gLoop(ts){if(!g||!g.run)return;
+  if(!g.last)g.last=ts;const dt=Math.min(.05,(ts-g.last)/1000);g.last=ts;
+  g.next-=dt*1000;if(g.next<=0){gSpawn();g.next=Math.max(650,2300-g.level*170)}
+  const H=arena.clientHeight-56,sp=24+g.level*8;
+  for(const w of [...g.words]){w.y+=sp*dt;w.el.style.transform=`translate(${w.x}px,${w.y}px)`;if(w.y+w.h>=H)gLose(w)}
+  if(g.run)requestAnimationFrame(gLoop)}
+function drop(w){g.words=g.words.filter(x=>x!==w)}
+function gLose(w){drop(w);w.el.remove();g.lives--;g.fell++;g.combo=0;arena.classList.add('hurt');setTimeout(()=>arena.classList.remove('hurt'),200);gStats();if(g.lives<=0)gOver()}
+function gHit(w){drop(w);g.hits++;g.combo++;
+  g.score+=Math.round(w.t.length*10*g.level*(1+Math.min(g.combo,10)*.1));
+  if(w.gold&&g.lives<5){g.lives++;toast('노란 단어! 생명 +1')}
+  w.el.classList.add('pop');setTimeout(()=>w.el.remove(),260);
+  const s=$('#snake');s.classList.add('chomp');setTimeout(()=>s.classList.remove('chomp'),140);
+  if(g.hits%8===0){g.level++;const b=document.createElement('div');b.className='banner';b.textContent=`레벨 ${g.level}!`;arena.appendChild(b);setTimeout(()=>b.remove(),1100)}
+  gStats()}
+function gOver(){g.run=false;g.alive=false;g.words.forEach(w=>w.el.remove());g.words=[];
+  const best=store.get('gbest',0),nb=g.score>best;if(nb)store.set('gbest',g.score);gChips();
+  const acc=Math.round(g.hits/Math.max(1,g.hits+g.miss+g.fell)*100);
+  ovShow(`<h2>${nb?'새 최고 점수!':'게임 오버'}</h2><div class="big">${g.score}</div><p>레벨 ${g.level} · 맞힌 단어 ${g.hits}개 · 정확도 ${acc}%</p>`,'다시 하기',gStart)}
+function gPause(){if(g&&g.alive&&g.run){g.run=false;ovShow('<h2>일시정지</h2><p>준비되면 계속하세요.</p>','계속하기',()=>{ov.hidden=true;g.run=true;g.last=0;gIn.focus();requestAnimationFrame(gLoop)})}}
+function gMark(){const v=gIn.value;for(const w of g?g.words:[]){if(v&&w.t.startsWith(v))w.el.innerHTML=`<b>${esc(v)}</b>${esc(w.t.slice(v.length))}`;else w.el.textContent=w.t}}
+gIn.addEventListener('input',()=>{if(/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(gIn.value)){gIn.value='';toast('한글 입력 상태예요. 한/영 키를 눌러 영문으로 바꿔 주세요')}
+  if(gIn.value.endsWith(' ')&&!gIn.value.trim().includes(' ')){submit();return}gMark()});
+gIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submit()}});
+function submit(){const v=gIn.value.trim();gIn.value='';if(!g||!g.run||!v){gMark();return}
+  const hits=g.words.filter(w=>w.t===v).sort((a,b)=>b.y-a.y);
+  if(hits.length)gHit(hits[0]);else{g.miss++;g.combo=0;shake(gIn);gStats()}gMark()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)gPause()});
+
+/* ---------- 3. 코드 문장 연습 ---------- */
+const SNIPS=[
+ {t:'출력과 변수',d:'변수에 값을 담고 <b>f-문자열</b>로 출력해요.',c:String.raw`print("Hello, World!")
+name = "Python"
+age = 20
+print(f"Hi, {name}!")
+print(age + 1)
+message = "I love " + name
+print(message.upper())`},
+ {t:'조건문',d:'<b>if / elif / else</b>로 점수에 따라 학점을 정해요.',c:String.raw`score = 85
+if score >= 90:
+    grade = "A"
+elif score >= 80:
+    grade = "B"
+else:
+    grade = "C"
+print("grade:", grade)`},
+ {t:'반복문',d:'<b>for</b>와 <b>range</b>로 1부터 10까지 더하고, <b>while</b>로 줄여 봐요.',c:String.raw`total = 0
+for i in range(1, 11):
+    total += i
+print(total)
+while total > 0:
+    total -= 10
+    if total == 25:
+        break`},
+ {t:'리스트',d:'리스트에 값을 추가하고 <b>리스트 컴프리헨션</b>을 써 봐요.',c:String.raw`fruits = ["apple", "banana", "cherry"]
+fruits.append("mango")
+for fruit in fruits:
+    print(fruit.upper())
+squares = [x ** 2 for x in range(5)]
+print(len(fruits), squares[-1])
+print(fruits[1:3])`},
+ {t:'딕셔너리',d:'키와 값으로 데이터를 저장하고 <b>items()</b>로 꺼내요.',c:String.raw`user = {"name": "Kim", "age": 17}
+user["email"] = "kim@mail.com"
+for key, value in user.items():
+    print(key, "->", value)
+if "age" in user:
+    print(user.get("age"))`},
+ {t:'함수',d:'<b>def</b>로 함수를 만들고 기본값과 <b>return</b>을 써 봐요.',c:String.raw`def add(a, b=0):
+    return a + b
+def is_even(n):
+    return n % 2 == 0
+print(add(3, 4), is_even(7))
+nums = list(filter(is_even, range(10)))
+print(nums)`},
+ {t:'클래스',d:'<b>class</b>와 <b>__init__</b>, <b>self</b>로 객체를 만들어요.',c:String.raw`class Dog:
+    def __init__(self, name):
+        self.name = name
+    def bark(self):
+        return f"{self.name}: Woof!"
+dog = Dog("Choco")
+print(dog.bark())`},
+ {t:'예외와 파일',d:'<b>try / except</b>로 오류를 잡고 <b>with open</b>으로 파일을 써요.',c:String.raw`try:
+    num = int("42a")
+except ValueError as e:
+    print("Error:", e)
+finally:
+    print("done")
+with open("memo.txt", "w") as f:
+    f.write("hello\n")`}];
+const C={si:store.get('csi',0),lines:[],li:0,typed:[],run:new Run()};
+const HL=/("[^"]*"|'[^']*')|(#.*$)|\b(def|class|return|if|elif|else|for|while|in|import|from|as|try|except|finally|with|lambda|True|False|None|and|or|not|is|pass|break|continue|print)\b|\b(\d+)\b/g;
+function hl(s){let o='',i=0,m;HL.lastIndex=0;
+  while((m=HL.exec(s))){o+=esc(s.slice(i,m.index));const cl=m[1]?'hs':m[2]?'hc':m[3]?'hk':'hn';o+=`<span class="${cl}">${esc(m[0])}</span>`;i=m.index+m[0].length}
+  return o+esc(s.slice(i))}
+function cNew(){const s=SNIPS[C.si];C.lines=s.c.split('\n').map(l=>l.replace(/\s+$/,'')).filter(Boolean).map(l=>{const n=l.match(/^ */)[0].length;return{ind:l.slice(0,n),body:l.slice(n)}});
+  C.li=0;C.typed=[];C.run=new Run();
+  $('#cChips').innerHTML=SNIPS.map((x,i)=>`<button class="chip${i===C.si?' on':''}" data-i="${i}">${esc(x.t)}</button>`).join('');
+  $('#cDesc').innerHTML=s.d;const b=store.get('cbest',{})[C.si];$('#cBest').textContent=b?b+'타':'-';cRender()}
+$('#cChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;C.si=+b.dataset.i;store.set('csi',C.si);cNew();$('#cBoard').focus()});
+function cRender(){
+  $('#cBoard').innerHTML=C.lines.map((l,i)=>{
+    let tx;
+    if(i<C.li)tx=esc(l.ind)+hl(l.body);
+    else if(i>C.li)tx=esc(l.ind+l.body);
+    else{tx=`<span class="ind">${esc(l.ind)}</span>`+[...l.body].map((c,j)=>{const t=C.typed[j];const cl=j<C.typed.length?(t===c?' ok':' bad'):j===C.typed.length?' at':'';return `<span class="c${cl}">${esc(c)}</span>`}).join('')+(C.typed.length===l.body.length?'<span class="c at">↵</span>':'')}
+    return `<div class="ln${i===C.li?' now':i>C.li?' fut':''}"><span class="no">${i+1}</span><span class="tx">${tx}</span></div>`}).join('');
+  $('#cCpm').textContent=C.run.cpm();$('#cAcc').textContent=C.run.acc();$('#cProg').textContent=`${Math.min(C.li+1,C.lines.length)}/${C.lines.length}`}
+$('#cBoard').addEventListener('keydown',e=>{const ch=keyChar(e);if(ch==null)return;const body=C.lines[C.li].body;
+  if(ch==='\b'){C.typed.pop()}
+  else if(ch==='\n'){if(C.typed.length<body.length){shake($('#cBoard'));toast('줄을 끝까지 입력한 뒤 Enter를 눌러요');return}
+    C.li++;C.typed=[];
+    if(C.li>=C.lines.length){const cpm=C.run.cpm(),acc=C.run.acc(),best=store.get('cbest',{});const nb=cpm>(best[C.si]||0);if(nb){best[C.si]=cpm;store.set('cbest',best)}
+      C.li=C.lines.length;cRender();
+      modal(nb?'새 최고 기록!':'코드 완성!',[['타수',cpm],['정확도',acc+'%'],['최고',best[C.si]||cpm]],()=>{cNew();$('#cBoard').focus()},()=>{C.si=(C.si+1)%SNIPS.length;store.set('csi',C.si);cNew();$('#cBoard').focus()},'다음 코드');return}}
+  else{if(C.typed.length>=body.length){shake($('#cBoard'));return}C.typed.push(ch);C.run.hit(ch===body[C.typed.length-1])}
+  cRender()});
+
+/* ---------- tabs ---------- */
+const VIEWS=['keys','game','code'];
+function show(v){if(!VIEWS.includes(v))v='keys';
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==v);
+  if(v!=='game')gPause();
+  if(v==='keys')$('#kBoard').focus({preventScroll:true});
+  if(v==='code')$('#cBoard').focus({preventScroll:true});
+  if(v==='game'&&g&&g.run)gIn.focus()}
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;if(location.hash==='#'+t.dataset.v)show(t.dataset.v);else location.hash=t.dataset.v});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+kNew();gChips();gIntro();cNew();show(location.hash.slice(1)||'keys');
+}
+</script>
+</body>
+</html>
