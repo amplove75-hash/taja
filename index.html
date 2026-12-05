@@ -34,16 +34,42 @@ header{background:var(--blue2);color:#fff;padding:22px max(4vw,16px) 0}
 .tabs{max-width:1040px;margin:18px auto 0;display:flex;gap:6px;overflow-x:auto}
 .tab{border:0;background:transparent;color:#d9e7f3;padding:12px 18px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px;flex:none}
 .tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.me{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.me[hidden]{display:none}
+.me span{font-weight:700;background:#ffffff1f;padding:6px 12px;border-radius:999px}
+.me button{border:1px solid #ffffff55;background:transparent;color:#fff;border-radius:10px;padding:8px 12px;min-height:44px;font-size:14px}
+@media(max-width:600px){.hd{flex-wrap:wrap}.me{margin-left:0;width:100%;justify-content:flex-start}}
+.login{position:fixed;inset:0;z-index:40;background:var(--blue2);display:grid;place-items:center;padding:16px}
+.login[hidden]{display:none}
+.lbox{background:var(--panel);color:var(--ink);border-radius:22px;padding:34px clamp(20px,5vw,40px);width:min(440px,100%);text-align:center;box-shadow:0 24px 70px #0007}
+.lbox h2{margin:12px 0 6px;font-size:30px;line-height:1.1}
+.lbox p{margin:0 0 20px;color:var(--mut);word-break:keep-all}
+.nin{width:100%;font:600 20px "IBM Plex Sans KR",sans-serif;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.nin:focus{outline:none;border-color:var(--blue)}
+.lerr{min-height:22px;color:var(--bad);font-size:14px;margin-bottom:10px}
+.lbox .btn{width:100%}
 </style>
+<div class="login" id="login" hidden>
+  <form class="lbox" id="loginForm">
+    <svg width="64" height="64" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 46C8 37 20 37 28 37S46 35 46 27 36 14 28 18" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round"/><circle cx="25" cy="16" r="9" fill="#ffd43b"/><circle cx="22" cy="14" r="2" fill="#14202b"/><circle cx="29" cy="14" r="2" fill="#14202b"/></svg>
+    <h2>반가워요!</h2>
+    <p>닉네임을 정하고 들어가세요. 내 최고 기록이 이 닉네임으로 저장되고 순위에 올라가요.</p>
+    <input class="nin" id="nickIn" maxlength="12" autocomplete="off" placeholder="닉네임 (2~12자)" aria-label="닉네임">
+    <div class="lerr" id="nickErr" role="alert"></div>
+    <button class="btn" type="submit">시작하기</button>
+  </form>
+</div>
 <header>
   <div class="hd">
     <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 46C8 37 20 37 28 37S46 35 46 27 36 14 28 18" fill="none" stroke="#ffd43b" stroke-width="8" stroke-linecap="round"/><path d="M8 46C8 37 20 37 28 37S46 35 46 27" fill="none" stroke="#e0b000" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/><circle cx="25" cy="16" r="9" fill="#ffd43b"/><circle cx="22" cy="14" r="2" fill="#14202b"/><circle cx="29" cy="14" r="2" fill="#14202b"/><path d="M25 24v4m0 0-3 3m3-3 3 3" stroke="#ff6b6b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
     <div><h1>파이썬 타자 연습</h1><p>자리 연습부터 진짜 파이썬 코드까지, 손가락으로 익히는 코딩</p></div>
+    <div class="me" id="me" hidden><span id="meName"></span><button id="meChange">닉네임 변경</button></div>
   </div>
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-v="keys" aria-selected="true">기본 자리 연습</button>
     <button class="tab" role="tab" data-v="game" aria-selected="false">단어 게임</button>
     <button class="tab" role="tab" data-v="code" aria-selected="false">코드 문장 연습</button>
+    <button class="tab" role="tab" data-v="rank" aria-selected="false">순위</button>
   </nav>
 </header>
 
@@ -171,6 +197,35 @@ main{max-width:1040px;margin:0 auto;padding:24px max(4vw,16px) 48px}
   <div class="board editor mono" id="cBoard" tabindex="0" aria-label="코드 입력판"></div>
   <p class="tip">줄 끝에서 <kbd>Enter</kbd>를 누르면 다음 줄로 넘어가요. 들여쓰기는 자동으로 채워지고, 틀린 글자는 <kbd>Backspace</kbd>로 고칠 수 있어요. 한글 입력 상태라면 <kbd>한/영</kbd> 키로 바꿔 주세요.</p>
 </section>
+<style>
+.rbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rsel{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.rsel[hidden]{display:none}
+.rnote{margin:0 0 12px;font-size:14px;color:var(--mut)}
+.rnote.warn{color:var(--ink);background:color-mix(in srgb,var(--yel) 30%,transparent);padding:10px 14px;border-radius:10px}
+.rwrap{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rt th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+.rt td{padding:12px 14px;border-bottom:1px solid var(--line)}
+.rt tr:last-child td{border-bottom:0}
+.rt .n{text-align:right;white-space:nowrap}
+.rt td.big{font-size:19px;font-weight:700}
+.rk{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-weight:700;background:var(--key)}
+.r1 .rk{background:#ffd43b;color:#14202b}.r2 .rk{background:#cfd8e0;color:#14202b}.r3 .rk{background:#e8a86b;color:#14202b}
+.rt tr.mine{background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.rt tr.mine td:nth-child(2)::after{content:"나";font-size:13px;font-weight:700;margin-left:8px;padding:2px 7px;border-radius:6px;background:var(--blue);color:#fff}
+.rt small{font-size:13px;font-weight:400;color:var(--mut)}
+.rempty{padding:40px 16px;text-align:center;color:var(--mut)}
+@media(max-width:600px){.rt th,.rt td{padding:10px 8px}.rt .dt{display:none}}
+</style>
+<section id="rank" class="view" hidden>
+  <div class="bar">
+    <div class="chips" id="rChips"></div>
+    <div class="rbar"><select class="rsel" id="rSel" aria-label="단계 선택"></select><button class="sbtn" id="rRef">새로고침</button></div>
+  </div>
+  <p class="rnote" id="rNote"></p>
+  <div class="rwrap"><table class="rt"><thead><tr><th>순위</th><th>닉네임</th><th class="n">기록</th><th class="n">정확도</th><th class="n dt">날짜</th></tr></thead><tbody id="rBody"></tbody></table></div>
+</section>
 </main>
 
 <style>
@@ -194,6 +249,49 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('pyt_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pyt_'+k,JSON.stringify(v))}catch(e){}}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- 닉네임 & 순위 ----------
+   RANK_API: 온라인 순위 서버(구글 Apps Script 웹 앱) 주소. README의 "온라인 순위 연결하기" 참고.
+   비워 두면 이 브라우저에서 한 기록만 순위에 보여요. */
+const RANK_API='';
+let nick=store.get('nick',''),curView='keys';
+function nk(k){return k+'@'+nick}
+function today(){const d=new Date();return `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`}
+function record(cat,score,acc){if(!nick||!(score>0))return;
+  const lb=store.get('lb',{}),m=lb[cat]||(lb[cat]={}),o=m[nick];
+  if(!o||score>o.score){m[nick]={score,acc,date:today()};store.set('lb',lb)}
+  if(RANK_API)fetch(RANK_API,{method:'POST',body:JSON.stringify({nick,cat,score,acc})}).catch(()=>toast('순위 서버에 기록을 보내지 못했어요'))}
+function setNick(n){nick=n;store.set('nick',n);$('#meName').textContent=n+'님';$('#me').hidden=false;$('#login').hidden=true;kChips();gChips();cNew()}
+function askNick(){$('#login').hidden=false;const i=$('#nickIn');i.value=nick;$('#nickErr').textContent='';setTimeout(()=>i.focus(),50)}
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#nickIn').value.trim().replace(/\s+/g,' ');
+  if(v.length<2){$('#nickErr').textContent='닉네임은 2글자 이상으로 해 주세요';return}
+  if(/[<>"'&=+@]/.test(v)){$('#nickErr').textContent='< > " \' & = + @ 기호는 쓸 수 없어요';return}
+  setNick(v);show(curView)});
+$('#meChange').addEventListener('click',()=>{gPause();askNick()});
+
+const RCAT=[{k:'game',n:'단어 게임'},{k:'keys',n:'자리 연습'},{k:'code',n:'코드 연습'}];
+let rMode='game',rSeq=0;
+function rChips(){$('#rChips').innerHTML=RCAT.map(c=>`<button class="chip${c.k===rMode?' on':''}" data-k="${c.k}">${c.n}</button>`).join('');
+  const sel=$('#rSel');sel.hidden=rMode==='game';
+  if(rMode!=='game'){const list=rMode==='keys'?STAGES.map((s,i)=>`${i+1}. ${s.n}`):SNIPS.map(s=>s.t),cur=rMode==='keys'?K.st:C.si;
+    sel.innerHTML=list.map((t,i)=>`<option value="${i}"${i===cur?' selected':''}>${esc(t)}</option>`).join('')}}
+$('#rChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;rMode=b.dataset.k;rChips();loadRank()});
+$('#rSel').addEventListener('change',()=>loadRank());
+$('#rRef').addEventListener('click',()=>loadRank());
+function rCat(){return rMode==='game'?'game':rMode+'-'+$('#rSel').value}
+function rNote(t,warn){const n=$('#rNote');n.textContent=t;n.className='rnote'+(warn?' warn':'')}
+function localRows(cat){const m=store.get('lb',{})[cat]||{};return Object.entries(m).map(([n,o])=>({nick:n,score:o.score,acc:o.acc,date:o.date})).sort((a,b)=>b.score-a.score||b.acc-a.acc)}
+function loadRank(){const cat=rCat(),seq=++rSeq,unit=rMode==='game'?'점':'타';
+  if(!RANK_API){rNote('아직 온라인 순위 서버가 연결되지 않아서, 이 컴퓨터(브라우저)에서 한 기록만 보여요.',true);rRender(localRows(cat),unit);return}
+  rNote('순위를 불러오는 중…');$('#rBody').innerHTML='';
+  fetch(RANK_API+'?cat='+encodeURIComponent(cat)+'&t='+Date.now()).then(r=>r.json()).then(d=>{if(seq!==rSeq)return;if(!d||!d.ok)throw new Error('bad');
+    rNote(`전체 순위 · 닉네임마다 최고 기록 하나 · ${new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 기준`);rRender(d.rows||[],unit)})
+  .catch(()=>{if(seq!==rSeq)return;rNote('순위 서버에 연결하지 못해서 이 컴퓨터 기록만 보여요. 잠시 뒤 새로고침해 주세요.',true);rRender(localRows(cat),unit)})}
+function rRender(rows,unit){const b=$('#rBody');
+  if(!rows.length){b.innerHTML='<tr><td colspan="5" class="rempty">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</td></tr>';return}
+  let prev=null,rank=0;
+  b.innerHTML=rows.slice(0,50).map((r,i)=>{const sc=Number(r.score)||0;if(sc!==prev){rank=i+1;prev=sc}
+    return `<tr class="${rank<=3?'r'+rank:''}${String(r.nick)===nick?' mine':''}"><td><span class="rk">${rank}</span></td><td>${esc(r.nick)}</td><td class="n big">${esc(sc.toLocaleString())}<small> ${unit}</small></td><td class="n">${esc(Number(r.acc)||0)}%</td><td class="n dt">${esc(r.date||'')}</td></tr>`}).join('')}
 
 let toastT;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1800)}
@@ -261,7 +359,7 @@ function genLine(s){let out=[],len=0;
   return out.join(' ')}
 function kNew(){const s=STAGES[K.st];K.lines=Array.from({length:5},()=>genLine(s));K.li=0;K.pos=0;K.run=new Run();kChips();kRender()}
 function kChips(){$('#kChips').innerHTML=STAGES.map((s,i)=>`<button class="chip${i===K.st?' on':''}" data-i="${i}">${i+1}. ${esc(s.n)}</button>`).join('');
-  const b=store.get('kbest',{})[K.st];$('#kBest').textContent=b?b+'타':'-'}
+  const b=store.get(nk('kbest'),{})[K.st];$('#kBest').textContent=b?b+'타':'-'}
 $('#kChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;K.st=+b.dataset.i;store.set('kst',K.st);kNew();$('#kBoard').focus()});
 function kRender(){const line=K.lines[K.li]||'';
   $('#kCur').innerHTML=[...line].map((c,i)=>`<span class="c${i<K.pos?' ok':i===K.pos?' at':''}">${esc(c)}</span>`).join('');
@@ -273,7 +371,7 @@ $('#kBoard').addEventListener('keydown',e=>{const ch=keyChar(e);if(ch==null||ch=
   const line=K.lines[K.li],good=ch===line[K.pos];K.run.hit(good);flashKey(good?ch:line[K.pos],good);
   if(!good){shake($('#kCur'));kRender();return}
   if(++K.pos>=line.length){K.pos=0;K.li++}
-  if(K.li>=K.lines.length){const cpm=K.run.cpm(),acc=K.run.acc(),best=store.get('kbest',{});const nb=cpm>(best[K.st]||0);if(nb){best[K.st]=cpm;store.set('kbest',best)}
+  if(K.li>=K.lines.length){const cpm=K.run.cpm(),acc=K.run.acc(),best=store.get(nk('kbest'),{});const nb=cpm>(best[K.st]||0);if(nb){best[K.st]=cpm;store.set(nk('kbest'),best)}record('keys-'+K.st,cpm,acc);
     kRender();modal(nb?'새 최고 기록!':'자리 연습 완료',[['타수',cpm],['정확도',acc+'%'],['최고',best[K.st]||cpm]],()=>{kNew();$('#kBoard').focus()},()=>{K.st=(K.st+1)%STAGES.length;store.set('kst',K.st);kNew();$('#kBoard').focus()},'다음 단계');return}
   kRender()});
 
@@ -309,8 +407,8 @@ function gBtns(){const b=$('#gPauseBtn'),on=!!(g&&g.alive);b.disabled=!on;b.quer
 $('#gSound').addEventListener('click',()=>{soundOn=!soundOn;store.set('sound',soundOn);gBtns();if(soundOn)SFX.resume();if(g&&g.run)gIn.focus()});
 $('#gPauseBtn').addEventListener('click',()=>gToggle());
 function gToggle(){if(!g||!g.alive)return;g.paused?gResume():gPause()}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#game').hidden&&$('#modal').hidden){e.preventDefault();gToggle()}});
-function gChips(){$('#gChips').innerHTML=LV.map((n,i)=>`<button class="chip${i===gBase?' on':''}" data-i="${i}">${n}</button>`).join('');$('#gBest').textContent=store.get('gbest',0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#game').hidden&&$('#modal').hidden&&$('#login').hidden){e.preventDefault();gToggle()}});
+function gChips(){$('#gChips').innerHTML=LV.map((n,i)=>`<button class="chip${i===gBase?' on':''}" data-i="${i}">${n}</button>`).join('');$('#gBest').textContent=store.get(nk('gbest'),0)}
 $('#gChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;gBase=+b.dataset.i;store.set('gbase',gBase);gChips();if(!g||!g.alive)gIntro()});
 function gStats(){if(!g)return;$('#gScore').textContent=g.score;$('#gLv').textContent=g.level;$('#gCombo').textContent=g.combo;$('#gLives').innerHTML=Array.from({length:5},(_,i)=>`<i class="${i<g.lives?'on':''}"></i>`).join('')}
 function ovShow(html,btn,fn){ov.innerHTML=html+`<div><button class="btn" id="ovB">${btn}</button></div>`;ov.hidden=false;$('#ovB').addEventListener('click',fn)}
@@ -370,8 +468,8 @@ function gHit(w){drop(w);g.hits++;g.combo++;
   if(g.hits%8===0){g.level++;SFX.level();const b=document.createElement('div');b.className='banner';b.textContent=`레벨 ${g.level}!`;arena.appendChild(b);setTimeout(()=>b.remove(),1100)}
   gStats()}
 function gOver(){g.run=false;g.alive=false;g.paused=false;$('#fx').innerHTML='';arena.classList.remove('frozen');SFX.over();gBtns();g.words.forEach(w=>w.el.remove());g.words=[];
-  const best=store.get('gbest',0),nb=g.score>best;if(nb)store.set('gbest',g.score);gChips();
-  const acc=Math.round(g.hits/Math.max(1,g.hits+g.miss+g.fell)*100);
+  const best=store.get(nk('gbest'),0),nb=g.score>best;if(nb)store.set(nk('gbest'),g.score);gChips();
+  const acc=Math.round(g.hits/Math.max(1,g.hits+g.miss+g.fell)*100);record('game',g.score,acc);
   ovShow(`<h2>${nb?'새 최고 점수!':'게임 오버'}</h2><div class="big">${g.score}</div><p>레벨 ${g.level} · 맞힌 단어 ${g.hits}개 · 정확도 ${acc}%</p>`,'다시 하기',gStart)}
 function gPause(){if(g&&g.alive&&g.run){g.run=false;g.paused=true;SFX.pause();ovShow('<h2>일시정지</h2><p>잠시 쉬었다가 준비되면 계속하세요. Esc 키를 눌러도 다시 시작돼요.</p>','계속하기',gResume);gBtns()}}
 function gResume(){if(!g||!g.alive||!g.paused)return;g.paused=false;ov.hidden=true;g.run=true;g.last=0;SFX.resume();gBtns();gIn.focus();requestAnimationFrame(gLoop)}
@@ -452,7 +550,7 @@ function hl(s){let o='',i=0,m;HL.lastIndex=0;
 function cNew(){const s=SNIPS[C.si];C.lines=s.c.split('\n').map(l=>l.replace(/\s+$/,'')).filter(Boolean).map(l=>{const n=l.match(/^ */)[0].length;return{ind:l.slice(0,n),body:l.slice(n)}});
   C.li=0;C.typed=[];C.run=new Run();
   $('#cChips').innerHTML=SNIPS.map((x,i)=>`<button class="chip${i===C.si?' on':''}" data-i="${i}">${esc(x.t)}</button>`).join('');
-  $('#cDesc').innerHTML=s.d;const b=store.get('cbest',{})[C.si];$('#cBest').textContent=b?b+'타':'-';cRender()}
+  $('#cDesc').innerHTML=s.d;const b=store.get(nk('cbest'),{})[C.si];$('#cBest').textContent=b?b+'타':'-';cRender()}
 $('#cChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;C.si=+b.dataset.i;store.set('csi',C.si);cNew();$('#cBoard').focus()});
 function cRender(){
   $('#cBoard').innerHTML=C.lines.map((l,i)=>{
@@ -466,25 +564,27 @@ $('#cBoard').addEventListener('keydown',e=>{const ch=keyChar(e);if(ch==null)retu
   if(ch==='\b'){C.typed.pop()}
   else if(ch==='\n'){if(C.typed.length<body.length){shake($('#cBoard'));toast('줄을 끝까지 입력한 뒤 Enter를 눌러요');return}
     C.li++;C.typed=[];
-    if(C.li>=C.lines.length){const cpm=C.run.cpm(),acc=C.run.acc(),best=store.get('cbest',{});const nb=cpm>(best[C.si]||0);if(nb){best[C.si]=cpm;store.set('cbest',best)}
+    if(C.li>=C.lines.length){const cpm=C.run.cpm(),acc=C.run.acc(),best=store.get(nk('cbest'),{});const nb=cpm>(best[C.si]||0);if(nb){best[C.si]=cpm;store.set(nk('cbest'),best)}record('code-'+C.si,cpm,acc);
       C.li=C.lines.length;cRender();
       modal(nb?'새 최고 기록!':'코드 완성!',[['타수',cpm],['정확도',acc+'%'],['최고',best[C.si]||cpm]],()=>{cNew();$('#cBoard').focus()},()=>{C.si=(C.si+1)%SNIPS.length;store.set('csi',C.si);cNew();$('#cBoard').focus()},'다음 코드');return}}
   else{if(C.typed.length>=body.length){shake($('#cBoard'));return}C.typed.push(ch);C.run.hit(ch===body[C.typed.length-1])}
   cRender()});
 
 /* ---------- tabs ---------- */
-const VIEWS=['keys','game','code'];
-function show(v){if(!VIEWS.includes(v))v='keys';
+const VIEWS=['keys','game','code','rank'];
+function show(v){if(!VIEWS.includes(v))v='keys';curView=v;
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.v===v));
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!==v);
   if(v!=='game')gPause();
   if(v==='keys')$('#kBoard').focus({preventScroll:true});
   if(v==='code')$('#cBoard').focus({preventScroll:true});
+  if(v==='rank'){rChips();loadRank()}
   if(v==='game'&&g&&g.run)gIn.focus()}
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(!t)return;if(location.hash==='#'+t.dataset.v)show(t.dataset.v);else location.hash=t.dataset.v});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 kNew();gChips();gIntro();gBtns();cNew();show(location.hash.slice(1)||'keys');
+if(nick){$('#meName').textContent=nick+'님';$('#me').hidden=false}else askNick();
 }
 </script>
 </body>
